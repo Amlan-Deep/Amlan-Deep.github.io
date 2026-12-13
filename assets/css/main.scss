@@ -501,10 +501,11 @@ pre {
     line-height: 1.5;
   }
 
-  mjx-container {
+  .math-display {
     overflow-x: auto;
-    overflow-y: hidden;
-    max-width: 100%;
+    margin: 1.25rem 0;
+    padding: 0.5rem 0;
+    text-align: center;
   }
 
   h2,

@@ -28,9 +28,11 @@ A **Fourier transform** tells you which frequencies exist in a whole signal, but
 
 For a real EMG frame \\(x(t)\\), the CWT is:
 
+<div class="math-display">
 \[
 W(a,b)=\frac{1}{\sqrt{|a|}}\int_{-\infty}^{\infty} x(t)\,\psi^{*}\!\left(\frac{t-b}{a}\right)\,dt
 \]
+</div>
 
 Here \\(W(a,b)\\) is the wavelet coefficient, and \\(\psi^{*}\\) is the complex conjugate of the mother wavelet (used when the wavelet is complex). In practice we take the **magnitude** (or power) of \\(W(a,b)\\) over many scales and shifts and stack those values into a 2D **scalogram**—the heatmap images below—which a CNN can treat like a picture.
 
