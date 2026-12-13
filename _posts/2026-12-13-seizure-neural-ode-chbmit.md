@@ -8,7 +8,7 @@ excerpt: "A full CHB-MIT pipeline, what a latent Neural ODE does in this setup, 
 
 Epileptic seizures are not just “a shape on a trace”—they are events that unfold over time. That makes them a natural fit for **Neural Ordinary Differential Equations (Neural ODEs)**: models that treat hidden state as something that **flows** continuously rather than jumping through discrete layers only.
 
-We built an end-to-end research pipeline on the public **CHB-MIT** pediatric scalp EEG corpus: patient-disjoint splits, memmap-scale training on ~1.77M windows, a latent ODE classifier, hyperparameter search, and explainability plots (heatmaps, gradient saliency, scalp topomaps). This post walks through the problem, the math, the engineering path, the results (baseline and tuned), and what we would do next—including when the ODE is doing real work versus acting like an extra MLP.
+I built an end-to-end research pipeline on the public **CHB-MIT** pediatric scalp EEG corpus: patient-disjoint splits, memmap-scale training on ~1.77M windows, a latent ODE classifier, hyperparameter search, and explainability plots (heatmaps, gradient saliency, scalp topomaps). This post walks through the problem, the math, the engineering path, the results (baseline and tuned), and what I would do next—including when the ODE is doing real work versus acting like an extra MLP.
 
 ## The problem, plainly
 
