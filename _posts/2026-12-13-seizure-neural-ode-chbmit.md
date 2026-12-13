@@ -74,6 +74,20 @@ The math above shows **where** that block sits inside a normal classifier (encod
 
 If seizures have a recognizable “story” in a compressed representation, an ODE that models **how that representation moves** might help. That was the motivation; the results section shows where the idea helps and where it still falls short.
 
+### What seizure and normal windows look like
+
+<p class="figure-wrap">
+  <img src="/assets/images/seizure-ode-blog/eeg_seizure_vs_normal.png" alt="Channel by time heatmaps for non-seizure and seizure windows" class="img-compact" loading="lazy">
+</p>
+
+<p class="figure-caption">Two-second examples from held-out test patients. Each row is a scalp channel, each column is time. Values are z-scored per channel. Seizure snippets often show stronger, more coordinated patterns across channels in parts of the window.</p>
+
+<p class="figure-wrap">
+  <img src="/assets/images/seizure-ode-blog/scalp_activity.png" alt="Scalp maps of mean absolute z-score for normal vs seizure" class="img-compact" loading="lazy">
+</p>
+
+<p class="figure-caption">Same windows viewed on a standard 10–20 head map (nose up): average energy per channel. This shows **where** activity is stronger (not what the classifier predicted).</p>
+
 ---
 
 ## Data: CHB-MIT and how I split it
@@ -88,20 +102,6 @@ If seizures have a recognizable “story” in a compressed representation, an O
 | Scale | Roughly 1.1M train, 278k validation, 413k test windows; only a few hundred seizure windows per split |
 
 **The test set is three entire patients.** Metrics there are the honest read on “a new child,” not a random clip from someone already in training.
-
-### What the windows look like
-
-<p class="figure-wrap">
-  <img src="/assets/images/seizure-ode-blog/eeg_seizure_vs_normal.png" alt="Channel by time heatmaps for non-seizure and seizure windows" class="img-compact" loading="lazy">
-</p>
-
-<p class="figure-caption">Two-second examples from held-out test patients. Each row is a scalp channel, each column is time. Values are z-scored per channel. Seizure snippets often show stronger, more coordinated patterns across channels in parts of the window.</p>
-
-<p class="figure-wrap">
-  <img src="/assets/images/seizure-ode-blog/scalp_activity.png" alt="Scalp maps of mean absolute z-score for normal vs seizure" class="img-compact" loading="lazy">
-</p>
-
-<p class="figure-caption">Same windows viewed on a standard 10–20 head map (nose up): average energy per channel. This shows **where** activity is stronger (not what the classifier predicted).</p>
 
 ---
 
