@@ -184,28 +184,28 @@ pre {
 }
 
 .hero-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 2.5rem;
+  row-gap: 1rem;
+  align-items: start;
   margin-bottom: 1.75rem;
 }
 
 .hero-copy {
-  flex: 1 1 18rem;
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
-  max-width: $content-width;
 }
 
 .hero-aside {
-  flex: 0 0 auto;
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.65rem;
   text-align: center;
-  margin-left: auto;
 }
 
 .hero-photo {
@@ -247,7 +247,7 @@ pre {
 .hero-lead {
   font-size: 1.1rem;
   color: $text-muted;
-  margin: 0 0 1.75rem;
+  margin: 0;
 }
 
 .hero-actions {
@@ -567,13 +567,11 @@ pre {
   }
 
   .hero-intro {
-    flex-direction: column;
+    column-gap: 1.25rem;
   }
 
-  .hero-aside {
-    margin-left: 0;
-    flex-direction: row;
-    align-items: center;
-    gap: 1rem;
+  .hero-photo {
+    width: 7rem;
+    height: 7rem;
   }
 }
