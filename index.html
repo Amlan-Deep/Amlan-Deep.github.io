@@ -3,15 +3,32 @@ layout: default
 title: Home
 ---
 <section class="hero">
-  <p class="hero-eyebrow">Personal site</p>
-  <h1>Research, experiments, and notes in the open.</h1>
-  <p class="hero-lead">
-    I write about topics I’m exploring, document projects as they evolve,
-    and keep a public lab notebook-style blog here.
-  </p>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="{{ '/blog/' | relative_url }}">Read the blog</a>
-    <a class="btn btn-ghost" href="{{ '/projects/' | relative_url }}">View projects</a>
+  <div class="hero-aside">
+    <img
+      class="hero-photo"
+      src="{{ '/assets/images/profile.png' | relative_url }}"
+      alt="{{ site.author.name }}"
+      width="144"
+      height="144"
+      loading="eager"
+    >
+    {% if site.author.linkedin %}
+      <a class="hero-linkedin" href="{{ site.author.linkedin }}" target="_blank" rel="noopener noreferrer">
+        LinkedIn
+      </a>
+    {% endif %}
+  </div>
+  <div class="hero-body">
+    <p class="hero-eyebrow">Personal site</p>
+    <h1>Research, experiments, and notes in the open.</h1>
+    <p class="hero-lead">
+      I write about topics I’m exploring, document projects as they evolve,
+      and keep a public lab notebook-style blog here.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ '/blog/' | relative_url }}">Read the blog</a>
+      <a class="btn btn-ghost" href="{{ '/projects/' | relative_url }}">View projects</a>
+    </div>
   </div>
 </section>
 
