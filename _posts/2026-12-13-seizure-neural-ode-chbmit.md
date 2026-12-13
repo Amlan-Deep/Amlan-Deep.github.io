@@ -8,17 +8,43 @@ excerpt: "What Neural ODEs are, why they might fit seizure EEG, and what I learn
 
 ## What is a Neural ODE—and why try it on seizures?
 
-Most deep networks move data through a stack of layers: input → layer 1 → layer 2 → … → output. Each step is a separate transformation.
+### Standard layers: discrete steps
 
-A **Neural Ordinary Differential Equation (Neural ODE)** takes a different view. After you compress the input into a small **latent state** (a short vector that summarizes “what the brain trace looks like right now”), you imagine that state **evolving smoothly over time**, like a point moving along a path in abstract space. A neural network learns the **rule for that motion**—how the latent state should change from one instant to the next. You “run” that rule with a numerical integrator (similar in spirit to simulating physics) and read the **endpoint** of the path to make a decision.
+A familiar feed-forward network applies one layer after another. If \\(h_\ell\\) is the hidden vector at layer \\(\ell\\), a typical block looks like
 
-**Seizures are temporal events.** On scalp EEG they are not a single spike at one sample; rhythm and synchrony build, spread across channels, and change within seconds. A model that only snapshots the window once might miss that **evolution**. The hope behind a latent Neural ODE here is:
+<div class="math-display">
+\[
+h_{\ell+1} = \sigma\bigl(W_\ell h_\ell + b_\ell\bigr)
+\]
+</div>
 
-- The encoder says: “here is a compact description of this 2-second clip.”
-- The ODE block says: “if this were brain **mode** in latent space, this is how it would **flow** over a normalized time interval.”
-- The classifier compares **where you started** and **where you ended** on that path—seizure vs non-seizure might correspond to different trajectories, not just different static fingerprints.
+You choose a **fixed depth** (how many \\(\ell\\) steps) and map input → output through that chain. Each layer is a separate jump in representation space.
 
-This post is about testing that idea on the public **CHB-MIT** pediatric scalp EEG dataset: patient-held-out evaluation, millions of training windows, a simple latent ODE classifier, tuning, and visual explanations. I keep the math light and focus on what the data looks like, what the model does in plain language, and how to read the results without letting headline accuracy mislead you.
+### Neural ODE block: one learned “velocity” instead of many jumps
+
+A **Neural Ordinary Differential Equation (Neural ODE)** replaces a *stack* of similar transformations with a **continuous path**. You still start from an input, but first an **encoder** maps your data to a small latent vector \\(z_0\\) (a compressed summary). Then you define how that summary should **change smoothly** with a neural network \\(f_\theta\\) that plays the role of a velocity field:
+
+<div class="math-display">
+\[
+\frac{dz}{dt} = f_\theta(z), \qquad z(0) = z_0
+\]
+</div>
+
+Read this as: at each instant, the network says which direction and how fast \\(z\\) should move in latent space. You do not hand-design that motion; \\(f_\theta\\) is trained like any other layer. A numerical integrator (e.g. Runge–Kutta) **rolls the state forward** from \\(t = 0\\) to a chosen end time \\(t = T\\) and gives you \\(z_T = z(T)\\). That endpoint is the latent state **after** the learned flow—similar in spirit to “what you get after many hidden layers,” but defined as one ODE instead of a fixed layer count.
+
+So inside a full classifier, the pattern is:
+
+<div class="math-display">
+\[
+z_0 = \phi_{\mathrm{enc}}(x), \quad z_1 = z(1)\ \text{from}\ \frac{dz}{dt}=f_\theta(z),\quad p = \sigma\!\left(w^\top [z_0;\, z_1] + b\right)
+\]
+</div>
+
+Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and end of the trajectory, and \\(p\\) is the seizure probability. The ODE is **one block in the middle** of an otherwise ordinary network: encoder → flow → readout. Gradients back-propagate through the integrator during training (adjoint methods make that practical).
+
+**Seizures are temporal events.** On scalp EEG they are not a single spike at one sample; rhythm and synchrony build, spread across channels, and change within seconds. A model that only uses \\(z_0\\) might treat the window as a static fingerprint. Using both \\(z_0\\) and \\(z_1\\) asks whether **how the summary moves** under \\(f_\theta\\) differs for seizure vs non-seizure clips—not just where the summary sits at the start.
+
+This post tests that idea on the public **CHB-MIT** pediatric scalp EEG dataset: patient-held-out evaluation, millions of training windows, the encoder–ODE–readout setup above, tuning, and visual explanations. Later sections stay mostly verbal; this section pins down **where the ODE sits in the NN** and why that might match evolving brain dynamics.
 
 ---
 
