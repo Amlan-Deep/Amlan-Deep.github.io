@@ -492,13 +492,13 @@ pre {
     text-align: center;
   }
 
-  em {
+  .figure-caption {
     display: block;
     text-align: center;
     font-size: 0.85rem;
     color: $text-faint;
-    font-style: normal;
-    margin: -0.5rem 0 1.5rem;
+    margin: -0.25rem 0 1.5rem;
+    line-height: 1.5;
   }
 
   h2,

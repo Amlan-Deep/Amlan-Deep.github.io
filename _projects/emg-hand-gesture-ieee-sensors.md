@@ -23,7 +23,7 @@ Raw EMG looks like a fast, noisy wiggle on a plot. The *pattern* of that wiggle�
   <img src="/assets/images/emg-gesture-paper/fig2-memg-tfr.png" alt="Example mean EMG waveforms and time-frequency plots for two hand gestures" class="img-compact" loading="lazy">
 </p>
 
-*Top row: mean EMG for two different gestures. Bottom row: the same segments as time–frequency images—these are what the neural network “sees.”*
+<p class="figure-caption">Top row: mean EMG for two different gestures. Bottom row: the same segments as time–frequency images—these are what the neural network “sees.”</p>
 
 ## How finger and hand gesture prediction works (in our pipeline)
 
