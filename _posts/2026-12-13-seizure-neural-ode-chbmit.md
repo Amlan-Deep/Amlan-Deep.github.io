@@ -3,7 +3,7 @@ title: "Learning Seizure Dynamics with Neural ODEs on Scalp EEG"
 date: 2026-12-13
 tags: [eeg, neural-ode, chb-mit, seizures, deep-learning]
 author: Amlan Deep Mohapatra
-excerpt: "What Neural ODEs are, why they might fit seizure EEG, and what I learned training one on CHB-MIT—with honest numbers and explainability plots."
+excerpt: "Neural ODEs on CHB-MIT scalp EEG: the ~81% baseline story, what that number does and does not mean, and why hyperparameter tuning did not buy a better model on test."
 ---
 
 ## What is a Neural ODE—and why try it on seizures?
@@ -44,7 +44,7 @@ Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and en
 
 **Seizures are temporal events.** On scalp EEG they are not a single spike at one sample; rhythm and synchrony build, spread across channels, and change within seconds. A model that only uses \\(z_0\\) might treat the window as a static fingerprint. Using both \\(z_0\\) and \\(z_1\\) asks whether **how the summary moves** under \\(f_\theta\\) differs for seizure vs non-seizure clips—not just where the summary sits at the start.
 
-This post tests that idea on the public **CHB-MIT** pediatric scalp EEG dataset: patient-held-out evaluation, millions of training windows, the encoder–ODE–readout setup above, tuning, and visual explanations. Later sections stay mostly verbal; this section pins down **where the ODE sits in the NN** and why that might match evolving brain dynamics.
+This post tests that idea on the public **CHB-MIT** pediatric scalp EEG dataset: patient-held-out evaluation, millions of training windows, and the encoder–ODE–readout setup above. The main results are from the **default (baseline) training run**—about **81% test accuracy** on held-out children—plus a short note on hyperparameter tuning that looked better on validation but did not improve the test picture. Later sections stay mostly verbal; this section pins down **where the ODE sits in the NN** and why that might match evolving brain dynamics.
 
 ---
 
@@ -108,78 +108,71 @@ Think of the pipeline in four steps:
 
 ---
 
-## Tuning: baseline settings vs a searched configuration
+## Results: ~81% on patients the model never saw
 
-I trained two versions: **default hyperparameters** (baseline) and a **tuned** setup from a short random search (12 trials, each trial seeing only part of an epoch for speed—not a guarantee of the global best settings).
+The headline number I care about is the **baseline** model trained with default settings and early stopping on validation balanced accuracy. Test evaluation uses **three held-out children** the network never trained on: about **413k** two-second windows, only **313** labeled seizure.
 
-| | Baseline | Tuned |
-|---|----------|-------|
-| Latent size / network widths | Moderate defaults | Slightly smaller latent, wider encoder, narrower ODE block |
-| Learning rate & batch size | Conservative | Higher learning rate, larger batches, light weight decay |
-| Training length | Up to 30 epochs (stopped early around epoch 14) | 10 epochs (best around epoch 8) |
+### Baseline test metrics (main result)
 
-The tuned run is not “more training”—it is a **different tradeoff** between catching seizures and firing false alarms, as the test numbers show below.
+| Metric | Value |
+|--------|-------|
+| **Accuracy** | **80.8%** |
+| Balanced accuracy | 62.0% |
+| Recall (seizures caught) | 43.1% — 135 of 313 |
+| Precision | 0.17% |
+
+Window-level confusion at threshold 0.5: true negatives 333,360; false positives 79,211; false negatives 178; true positives 135.
+
+**What ~81% means here.** Most windows are normal, so a high accuracy score is easy to achieve and hard to interpret. This model is **not** “81% good at finding seizures.” It is roughly **81% good at not mislabeling random background** while still catching **less than half** of seizure windows at the default threshold. Balanced accuracy (62%) is the fairer single number for the two classes; recall and the confusion counts tell you the clinical gap: many missed seizures and tens of thousands of false alarms if you scored every 2 s independently.
+
+Still, on **new pediatric patients**, the latent ODE classifier beats chance (balanced accuracy well above 50%, non-zero recall) without memorizing training subjects—that is the substantive takeaway from the default run.
+
+### How to read the baseline without fooling yourself
+
+- A model that **always** says “normal” gets ~99.9% accuracy and **0%** recall. The **80.8%** headline must be read next to recall and false positives.
+- At 0.5 threshold, **precision is essentially zero** because seizures are one in thousands of windows—not because the network never fires, but because almost every positive call is wrong.
+- A real monitoring story needs threshold sweeps, **alarms per hour**, and **event-level** detection (did we catch the seizure period?), not window accuracy alone.
+
+The baseline is **research-grade screening**, not something I would ship bedside as-is—but it is the configuration I would cite when discussing what this architecture learned on CHB-MIT.
+
+### Hyperparameter tuning (secondary)
+
+I also ran a **12-trial random search** (short screens per trial, not full passes over the million-window train set) and retrained with the best validation config. On **validation**, balanced accuracy looked better for that tuned run—see the curve below.
 
 <p class="figure-wrap">
   <img src="/assets/images/seizure-ode-blog/tuned_val_curves.png" alt="Validation accuracy and balanced accuracy across epochs for tuned run" class="img-compact" loading="lazy">
 </p>
 
-<p class="figure-caption">Tuned model during training: validation accuracy and balanced accuracy by epoch. I saved the checkpoint at epoch 8, where balanced accuracy was best on validation patients.</p>
+<p class="figure-caption">Tuned configuration during training on validation patients only. Balanced accuracy peaks around epoch 8—the checkpoint I would have picked from validation alone.</p>
 
----
+On the **same held-out test patients**, tuning did **not** deliver a clearly better model in the metrics that matter alongside headline accuracy:
 
-## Results on held-out patients
+| Metric | Baseline (focus) | After tuning |
+|--------|------------------|--------------|
+| Accuracy | **80.8%** | 65.9% ↓ |
+| Balanced accuracy | 62.0% | 67.5% ↑ |
+| Recall | 43.1% | 69.0% ↑ |
+| Precision | 0.17% | 0.15% ↓ |
 
-All numbers below are on the **same three test patients** (~413k windows, only **313** of them seizure).
-
-### Baseline (default settings)
-
-| Metric | Value |
-|--------|-------|
-| Accuracy | 80.8% |
-| Balanced accuracy | 62.0% |
-| Recall (seizures caught) | 43.1% — 135 of 313 |
-| Precision | 0.17% |
-
-At the default decision threshold, the baseline is cautious: relatively fewer false alarms, but it **misses most** seizures.
-
-### Tuned settings
-
-| Metric | Value |
-|--------|-------|
-| Accuracy | 65.9% |
-| Balanced accuracy | 67.5% |
-| Recall | 69.0% — 216 of 313 |
-| Precision | 0.15% |
-
-Tuning pushes the model to flag more seizures (+81 catches vs baseline) but at the cost of **many more** false positives and lower overall accuracy.
+Tuning **raised balanced accuracy** and recall by pushing the model to call more windows “seizure,” but **overall accuracy fell sharply**, **precision did not improve**, and false positives jumped from ~79k to ~141k on the same test split. So validation balanced accuracy was a misleading guide: it suggested progress, yet the tuned checkpoint is **worse** if you care about the usual accuracy figure and no better on precision for this rare-event setup.
 
 <p class="figure-wrap">
   <img src="/assets/images/seizure-ode-blog/test_metrics_comparison.png" alt="Bar chart comparing baseline and tuned test metrics" class="img-wide" loading="lazy">
 </p>
 
-<p class="figure-caption">Side-by-side test metrics. Tuned wins on balanced accuracy and recall; baseline wins on raw accuracy. Precision stays near zero for both at threshold 0.5 because seizures are so rare in the stream.</p>
+<p class="figure-caption">Test patients only. The baseline (default) run is the one that reaches ~81% accuracy; tuning trades that away for higher balanced accuracy and recall without fixing precision.</p>
 
 <p class="figure-wrap">
   <img src="/assets/images/seizure-ode-blog/confusion_comparison.png" alt="Confusion matrix counts baseline vs tuned" class="img-wide" loading="lazy">
 </p>
 
-<p class="figure-caption">Confusion counts (log scale). Tuned finds more true seizures but also triggers vastly more false alarms—tens of thousands of extra “seizure” calls on normal brain background.</p>
-
-### How to read this without fooling yourself
-
-- A model that **always** says “normal” gets ~99.9% accuracy and **zero** recall. Accuracy alone is misleading here.
-- **Baseline** = fewer alarms, more missed seizures.
-- **Tuned** = more seizures caught, alarm flood.
-- For a monitoring story you would sweep thresholds, count **alarms per hour**, and score **events** (did we detect the seizure period?), not isolated 2 s windows only.
-
-The classifier **does learn something** above chance on unseen children (balanced accuracy well above 50%, recall not zero), but it is **research-grade screening**, not something I would ship bedside as-is.
+<p class="figure-caption">Same test split: tuning finds more true seizures but floods the stream with false alarms. That is why the rest of this post—including explainability—stays anchored on the **baseline** model.</p>
 
 ---
 
-## Explainability: what drove the score?
+## Explainability: what drove the score? (baseline model)
 
-To debug predictions I plotted:
+To debug **baseline** predictions I plotted:
 
 - **Heatmaps** of the input (channel vs time).
 - **Saliency** — which samples and channels most increased the seizure score (via input gradients).
@@ -218,7 +211,7 @@ These plots help build intuition and study mistakes; they are **not** by themsel
 1. **Wrong headline metric** — Window accuracy with almost no positives is a trap; recall, precision, and alarm rate matter more for seizures.
 2. **Shallow use of the ODE** — One latent journey after seeing the whole window limits how “continuous” the story really is.
 3. **No explicit spatial structure** — The trunk treats EEG as one long vector; dedicated time–space models (convolutional or graph-based) might capture scalp layout better.
-4. **Quick tuning** — Short search moves the sensitivity knob but does not fix rare-event precision at scale.
+4. **Quick tuning** — It lifted validation balanced accuracy but **did not** improve test accuracy or precision; it mostly shifted the FP/FN tradeoff in a harsher direction.
 
 ---
 
@@ -234,6 +227,6 @@ These plots help build intuition and study mistakes; they are **not** by themsel
 
 ## Closing thought
 
-I trained a **patient-disjoint** seizure screen on CHB-MIT using a **latent Neural ODE** as the core idea: compress EEG, let a learned flow move the summary in abstract time, and classify from the start and end of that path. Baseline hit about **81%** accuracy but missed most seizures at the default threshold; tuning traded accuracy for **more catches** and **more false alarms**—exactly the tension you expect when positives are one in thousands of windows.
+The result I would lead with is the **baseline latent Neural ODE** on **patient-disjoint CHB-MIT** test data: about **81% window accuracy** on three unseen children, **62% balanced accuracy**, and **43% recall** at threshold 0.5—with the caveat that accuracy is inflated by rarity and precision is still effectively zero at that threshold. I did hyperparameter tuning; it **improved balanced accuracy on validation and test** but **did not** give a better practical profile on test (lower accuracy, similar or worse precision, far more false positives). For this project, the default-trained model is the honest reference point.
 
-Neural ODEs are a compelling language for **evolving** brain states. On this setup they are a promising research direction, not a finished clinical detector. The figures and saliency views are the parts I would iterate on next—making the temporal story real before chasing another point of accuracy.
+Neural ODEs are a compelling language for **evolving** brain states. On this setup they are a promising research direction, not a finished clinical detector. The saliency figures above are from that baseline run—the place I would keep iterating before chasing another tuning pass.
