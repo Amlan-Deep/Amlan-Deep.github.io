@@ -150,7 +150,7 @@ Confusion: (271891, 140680, 97, 216).
 <p class="figure-caption">Held-out test on three patients. Tuned hyperparameters raise balanced accuracy and recall at the cost of lower raw accuracy and many more false positives. Precision and F1 are tiny at threshold 0.5 because positives are extremely rare.</p>
 
 <p class="figure-wrap">
-  <img src="/assets/images/seizure-ode-blog/confusion_comparison.png" alt="Confusion matrix counts baseline vs tuned" class="img-compact" loading="lazy">
+  <img src="/assets/images/seizure-ode-blog/confusion_comparison.png" alt="Confusion matrix counts baseline vs tuned" class="img-wide" loading="lazy">
 </p>
 
 <p class="figure-caption">Window-level confusion on the same test split (log scale for counts). Tuned detects more seizures (TP 216 vs 135) but triggers far more false alarms (FP 140,680 vs 79,211).</p>
