@@ -1,0 +1,10 @@
+<footer class="site-footer">
+  <p>
+    © {{ 'now' | date: '%Y' }} {{ site.author.name }}.
+    Built with <a href="https://jekyllrb.com/">Jekyll</a> on
+    <a href="https://pages.github.com/">GitHub Pages</a>.
+    {% if site.author.github %}
+      · <a href="https://github.com/{{ site.author.github }}">GitHub</a>
+    {% endif %}
+  </p>
+</footer>

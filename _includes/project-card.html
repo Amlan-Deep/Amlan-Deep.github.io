@@ -1,0 +1,18 @@
+{% assign project = include.project %}
+<article class="card">
+  <a href="{{ project.url | relative_url }}" style="text-decoration: none; color: inherit; display: contents;">
+  {% if project.status %}
+    <span class="project-status {{ project.status }}">{{ project.status }}</span>
+  {% endif %}
+    <h3>{{ project.title }}</h3>
+    <p>{{ project.description | default: project.excerpt | strip_html | truncate: 140 }}</p>
+    <div class="card-meta">
+      {% if project.tech %}
+        {% assign tech_list = project.tech | split: "," %}
+        {% for t in tech_list limit: 4 %}
+          <span class="tag">{{ t | strip }}</span>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </a>
+</article>

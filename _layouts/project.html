@@ -1,0 +1,36 @@
+---
+layout: default
+---
+<article class="article">
+  <header class="article-header">
+    {% if page.status %}
+      <span class="project-status {{ page.status }}">{{ page.status }}</span>
+    {% endif %}
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}
+      <p class="subtitle">{{ page.description }}</p>
+    {% endif %}
+    <div class="project-links">
+      {% if page.repo %}
+        <a class="btn btn-ghost" href="{{ page.repo }}" target="_blank" rel="noopener noreferrer">Repository</a>
+      {% endif %}
+      {% if page.demo %}
+        <a class="btn btn-primary" href="{{ page.demo }}" target="_blank" rel="noopener noreferrer">Live demo</a>
+      {% endif %}
+      {% if page.paper %}
+        <a class="btn btn-ghost" href="{{ page.paper }}" target="_blank" rel="noopener noreferrer">Paper / report</a>
+      {% endif %}
+    </div>
+    {% if page.tech %}
+      <div class="card-meta">
+        {% assign tech_list = page.tech | split: "," %}
+        {% for t in tech_list %}
+          <span class="tag">{{ t | strip }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </header>
+  <div class="prose">
+    {{ content }}
+  </div>
+</article>

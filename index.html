@@ -1,0 +1,46 @@
+---
+layout: default
+title: Home
+---
+<section class="hero">
+  <p class="hero-eyebrow">Personal site</p>
+  <h1>Research, experiments, and notes in the open.</h1>
+  <p class="hero-lead">
+    I write about topics I’m exploring, document projects as they evolve,
+    and keep a public lab notebook-style blog here.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ '/blog/' | relative_url }}">Read the blog</a>
+    <a class="btn btn-ghost" href="{{ '/projects/' | relative_url }}">View projects</a>
+  </div>
+</section>
+
+{% assign recent_posts = site.posts | limit: 3 %}
+{% if recent_posts.size > 0 %}
+<section class="section">
+  <div class="section-header">
+    <h2>Recent writing</h2>
+    <a class="section-link" href="{{ '/blog/' | relative_url }}">All posts →</a>
+  </div>
+  <div class="card-grid">
+    {% for post in recent_posts %}
+      {% include post-card.html post=post %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% assign recent_projects = site.projects | sort: 'order' | reverse | limit: 3 %}
+{% if recent_projects.size > 0 %}
+<section class="section">
+  <div class="section-header">
+    <h2>Selected projects</h2>
+    <a class="section-link" href="{{ '/projects/' | relative_url }}">All projects →</a>
+  </div>
+  <div class="card-grid">
+    {% for project in recent_projects %}
+      {% include project-card.html project=project %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

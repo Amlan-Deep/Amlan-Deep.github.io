@@ -1,0 +1,15 @@
+{% assign path = page.url | remove: '.html' %}
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-brand" href="{{ '/' | relative_url }}">
+      <span class="brand-name">{{ site.title }}</span>
+      <span class="brand-tagline">Research · Writing · Code</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="{{ '/' | relative_url }}" class="{% if path == '/' or path == '/index' %}active{% endif %}">Home</a>
+      <a href="{{ '/blog/' | relative_url }}" class="{% if path contains '/blog' %}active{% endif %}">Blog</a>
+      <a href="{{ '/projects/' | relative_url }}" class="{% if path contains '/projects' %}active{% endif %}">Projects</a>
+      <a href="{{ '/about/' | relative_url }}" class="{% if path contains '/about' %}active{% endif %}">About</a>
+    </nav>
+  </div>
+</header>

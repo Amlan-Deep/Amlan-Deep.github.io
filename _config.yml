@@ -1,0 +1,58 @@
+# User site — https://amlan-deep.github.io/
+# Host from repo: Amlan-Deep/Amlan-Deep.github.io (rename or move this project there)
+title: Amlan Deep
+description: Research notes, technical writing, and project portfolio.
+url: "https://amlan-deep.github.io"
+baseurl: ""
+lang: en
+
+author:
+  name: Amlan Deep
+  email: "" # optional — shown on About if set
+  github: Amlan-Deep
+  # scholar: ""     # Google Scholar profile URL
+  # linkedin: ""    # LinkedIn profile URL
+  # orcid: ""       # e.g. 0000-0000-0000-0000
+
+# Build
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+permalink: /blog/:year/:month/:day/:title/
+timezone: Asia/Kolkata
+
+# Collections
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      author: Amlan Deep
+  - scope:
+      path: ""
+      type: projects
+    values:
+      layout: project
+
+# Blog index pagination
+paginate: 8
+paginate_path: "/blog/page/:num/"
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-paginate
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor

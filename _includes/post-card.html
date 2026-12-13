@@ -1,0 +1,15 @@
+{% assign post = include.post %}
+<article class="card">
+  <a href="{{ post.url | relative_url }}" style="text-decoration: none; color: inherit; display: contents;">
+    <h3>{{ post.title }}</h3>
+    <p>{{ post.excerpt | strip_html | truncate: 140 }}</p>
+    <div class="card-meta">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time>
+      {% if post.tags.size > 0 %}
+        {% for tag in post.tags limit: 3 %}
+          <span class="tag">{{ tag }}</span>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </a>
+</article>
