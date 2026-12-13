@@ -22,7 +22,7 @@ You choose a **fixed depth** (how many \\(\ell\\) steps) and map input → outpu
 
 ### Neural ODE block: one learned “velocity” instead of many jumps
 
-A **Neural Ordinary Differential Equation (Neural ODE)** replaces a *stack* of similar transformations with a **continuous path**. You still start from an input, but first an **encoder** maps your data to a small latent vector \\(z_0\\) (a compressed summary). Then you define how that summary should **change smoothly** with a neural network \\(f_\theta\\) that plays the role of a velocity field:
+A **Neural Ordinary Differential Equation (Neural ODE)** [1](#ref-1) replaces a *stack* of similar transformations with a **continuous path**. You still start from an input, but first an **encoder** maps your data to a small latent vector \\(z_0\\) (a compressed summary). Then you define how that summary should **change smoothly** with a neural network \\(f_\theta\\) that plays the role of a velocity field:
 
 <div class="math-display">
 \[
@@ -40,7 +40,7 @@ z_0 = \phi_{\mathrm{enc}}(x), \quad z_1 = z(1)\ \text{from}\ \frac{dz}{dt}=f_\th
 \]
 </div>
 
-Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and end of the trajectory, and \\(p\\) is the seizure probability. The ODE is **one block in the middle** of an otherwise ordinary network: encoder → flow → readout. Gradients back-propagate through the integrator during training (adjoint methods make that practical).
+Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and end of the trajectory, and \\(p\\) is the seizure probability. The ODE is **one block in the middle** of an otherwise ordinary network: encoder → flow → readout. Gradients back-propagate through the integrator during training (adjoint methods [1](#ref-1) make that practical).
 
 ### Why I chose Neural ODEs to map seizures on EEG
 
@@ -52,7 +52,7 @@ Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and en
 | “What does this snippet look like?” | “Where does the summary **start**, and where does the learned dynamics **take** it?” |
 | Depth = count of discrete layers | Depth = integration of \\(dz/dt = f_\theta(z)\\) over an internal time span |
 
-I did not pick an ODE for novelty alone. Epilepsy monitoring cares about **when** brain activity departs from baseline and **how** that departure evolves across the montage. A latent ODE is a deliberate middle ground: still trainable end-to-end like any network, but the readout sees a **path** \\(z_0 \rightarrow z_1\\) induced by \\(f_\theta\\), so seizure vs non-seizure can differ in **dynamics of the summary**, not only in its initial coordinates. That is the mapping I wanted to test—brain seizure behavior as motion in a compressed state space—before trusting headline accuracy on CHB-MIT.
+I did not pick an ODE for novelty alone. Epilepsy monitoring cares about **when** brain activity departs from baseline and **how** that departure evolves across the montage. A latent ODE is a deliberate middle ground: still trainable end-to-end like any network, but the readout sees a **path** \\(z_0 \rightarrow z_1\\) induced by \\(f_\theta\\), so seizure vs non-seizure can differ in **dynamics of the summary**, not only in its initial coordinates. That is the mapping I wanted to test—brain seizure behavior as motion in a compressed state space—before trusting headline accuracy on CHB-MIT [2](#ref-2).
 
 The math above shows **where** that block sits inside a normal classifier (encoder → ODE → readout). The rest of the post covers data, the ~**81%** baseline on held-out patients, tuning (which did not improve the practical test picture), and explainability plots from the default model.
 
@@ -78,7 +78,7 @@ If seizures have a recognizable “story” in a compressed representation, an O
 
 ## Data: CHB-MIT and how I split it
 
-**CHB-MIT** (PhysioNet) is a classic public corpus: long scalp EEG from 24 pediatric cases, with seizure intervals listed in summary files.
+**CHB-MIT** [2](#ref-2), [3](#ref-3), [7](#ref-7) (PhysioNet) is a classic public corpus: long scalp EEG from pediatric cases with intractable seizures, with seizure intervals listed in summary files.
 
 | Item | What I did |
 |------|------------|
@@ -110,7 +110,7 @@ If seizures have a recognizable “story” in a compressed representation, an O
 Think of the pipeline in four steps:
 
 1. **Flatten and encode** — The 23-channel trace is turned into one long vector, then passed through a neural network that outputs a small latent vector: a compressed “summary” of the window.
-2. **Latent flow (Neural ODE)** — Starting from that summary, a second network defines how the latent state should change smoothly over a fixed internal time span. An integrator walks the state forward; you keep the **starting** and **ending** summaries.
+2. **Latent flow (Neural ODE)** [1](#ref-1) — Starting from that summary, a second network defines how the latent state should change smoothly over a fixed internal time span. An integrator (I used `torchdiffeq` [4](#ref-4)) walks the state forward; you keep the **starting** and **ending** summaries.
 3. **Decide** — A simple linear layer looks at both endpoints together and produces a single logit (raw score) for seizure vs non-seizure.
 4. **Train with balance in mind** — Training batches oversample seizure windows so the model actually sees positives often enough. Validation and test use the **real** tiny seizure rate. I pick checkpoints by **balanced accuracy** on validation (treating both classes fairly) rather than raw accuracy alone.
 
@@ -239,4 +239,16 @@ These plots help build intuition and study mistakes; they are **not** by themsel
 
 The result I would lead with is the **baseline latent Neural ODE** on **patient-disjoint CHB-MIT** test data: about **81% window accuracy** on three unseen children, **62% balanced accuracy**, and **43% recall** at threshold 0.5—with the caveat that accuracy is inflated by rarity and precision is still effectively zero at that threshold. I did hyperparameter tuning; it **improved balanced accuracy on validation and test** but **did not** give a better practical profile on test (lower accuracy, similar or worse precision, far more false positives). For this project, the default-trained model is the honest reference point.
 
-Neural ODEs are a compelling language for **evolving** brain states. On this setup they are a promising research direction, not a finished clinical detector. The saliency figures above are from that baseline run—the place I would keep iterating before chasing another tuning pass.
+Neural ODEs are a compelling language for **evolving** brain states. On this setup they are a promising research direction, not a finished clinical detector. The saliency figures above are from that baseline run—the place I would keep iterating before chasing another tuning pass. My earlier biosignal work on time–frequency deep learning for EMG [5](#ref-5), [6](#ref-6) informed how I think about multichannel physiology data, even though this EEG experiment is a separate codebase and evaluation.
+
+## References
+
+<ol class="references">
+  <li id="ref-1">R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and D. K. Duvenaud, “Neural Ordinary Differential Equations,” in <em>Advances in Neural Information Processing Systems</em> (NeurIPS), vol. 31, 2018. <a href="https://papers.nips.cc/paper/7892-neural-ordinary-differential-equations">https://papers.nips.cc/paper/7892-neural-ordinary-differential-equations</a></li>
+  <li id="ref-2">J. Guttag, “CHB-MIT Scalp EEG Database,” version 1.0.0, PhysioNet, 2010. <a href="https://doi.org/10.13026/C2K01R">https://doi.org/10.13026/C2K01R</a></li>
+  <li id="ref-3">A. Shoeb, <em>Application of Machine Learning to Epileptic Seizure Onset Detection and Treatment</em>, Ph.D. dissertation, Massachusetts Institute of Technology, 2009. <a href="https://hdl.handle.net/1721.1/54669">https://hdl.handle.net/1721.1/54669</a></li>
+  <li id="ref-4">Y. Rubanova, R. T. Q. Chen, and D. K. Duvenaud, “torchdiffeq,” 2018–2024. <a href="https://github.com/rtqichen/torchdiffeq">https://github.com/rtqichen/torchdiffeq</a></li>
+  <li id="ref-5">A. D. Mohapatra, A. Aggarwal, and R. K. Tripathy, “Automated Recognition of Hand Gestures From Multichannel EMG Sensor Data Using Time-Frequency Domain Deep Learning for IoT Applications,” <em>IEEE Sensors Letters</em>, 2024. <a href="https://www.researchgate.net/publication/380465829_Automated_Recognition_of_Hand_Gestures_From_Multichannel_EMG_Sensor_Data_Using_Time-Frequency_Domain_Deep_Learning_for_IoT_Applications">ResearchGate</a></li>
+  <li id="ref-6">A. D. Mohapatra, A. Aggarwal, and R. K. Tripathy, “An IoT-enabled Time Frequency Domain Deep Representation Learning Method for Detection of ALS using EMG Sensor Data,” in <em>Proc. 23rd IEEE India Council Int. Conf. (INDICON)</em>, 2026.</li>
+  <li id="ref-7">A. Shoeb and J. Guttag, “Application of Machine Learning To Epileptic Seizure Detection,” in <em>Proc. 27th Int. Conf. Machine Learning (ICML)</em>, Haifa, Israel, 2010.</li>
+</ol>

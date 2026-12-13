@@ -10,13 +10,13 @@ order: 20
 
 **Amyotrophic lateral sclerosis (ALS)** is a neurodegenerative disease that damages motor neurons, which leads to progressive muscle weakness and paralysis. Clinicians often use **EMG (electromyography)**—recordings of electrical muscle activity—to spot abnormal firing patterns that differ between healthy people and people with ALS.
 
-This work, accepted at **IEEE INDICON 2026**, asks: **can we automatically flag ALS from a short EMG segment by turning it into a sharp time–frequency image and classifying that image with deep learning?** We built **TFDDRL** (time–frequency domain deep representation learning): **wavelet synchrosqueezing (WSST)** for the image, plus a **transfer-learning CNN** (best: frozen **XceptionNet** + dense head). We also deployed the model in a **Streamlit web app** for IoT-style upload-and-diagnose with about **0.73 s end-to-end latency** per 1 s EMG segment.
+This work, accepted at **IEEE INDICON 2026** [1](#ref-1), asks: **can we automatically flag ALS from a short EMG segment by turning it into a sharp time–frequency image and classifying that image with deep learning?** We built **TFDDRL** (time–frequency domain deep representation learning): **wavelet synchrosqueezing (WSST)** [3](#ref-3) for the image, plus a **transfer-learning CNN** (best: frozen **XceptionNet** + dense head). We also deployed the model in a **Streamlit web app** for IoT-style upload-and-diagnose with about **0.73 s end-to-end latency** per 1 s EMG segment.
 
 **Co-authors:** Archith Casheekar, Amit Kumar Panda, Rajesh Kumar Tripathy (BITS Pilani Hyderabad and collaborators).
 
 ## What the EMG looks like in ALS
 
-Healthy muscle EMG often looks more regular. ALS-related EMG can show **irregular, fragmented bursts** and **polyphasic motor unit potentials**—brief, spiky events that are hard to catch if you only stare at the raw waveform. The paper uses the public **EMGLAB** dataset (healthy vs ALS, 24 kHz sampling, 11 s recordings), split into **1 s segments** for training and testing with **subject-independent** splits so the model is evaluated on people it did not train on.
+Healthy muscle EMG often looks more regular. ALS-related EMG can show **irregular, fragmented bursts** and **polyphasic motor unit potentials**—brief, spiky events that are hard to catch if you only stare at the raw waveform. The paper uses the public **EMGLAB** dataset [2](#ref-2) (healthy vs ALS, 24 kHz sampling, 11 s recordings), split into **1 s segments** for training and testing with **subject-independent** splits so the model is evaluated on people it did not train on.
 
 ## What is WSST? (why not plain CWT or STFT)
 
@@ -90,3 +90,12 @@ On **subject-independent hold-out** test segments, **TFDDRL with WSST + DRL-Xcep
 **An IoT-enabled Time Frequency Domain Deep Representation Learning Method for Detection of ALS using EMG Sensor Data** — *IEEE INDICON 2026* (23rd IEEE India Council International Conference).
 
 Full author manuscript and conference proceedings link can be added when IEEE publishes the session; dataset background: [EMGLAB](http://www.emglab.net).
+
+## References
+
+<ol class="references">
+  <li id="ref-1">A. D. Mohapatra, A. Casheekar, A. K. Panda, and R. K. Tripathy, “An IoT-enabled Time Frequency Domain Deep Representation Learning Method for Detection of ALS using EMG Sensor Data,” in <em>Proc. 23rd IEEE India Council Int. Conf. (INDICON)</em>, 2026.</li>
+  <li id="ref-2">EMGLAB: EMG database for ALS vs healthy classification. <a href="http://www.emglab.net">http://www.emglab.net</a> (see also laboratory publications listed on the site for dataset attribution)</li>
+  <li id="ref-3">I. Daubechies, J. Lu, and H.-T. Wu, “Synchrosqueezed wavelet transforms: an empirical mode decomposition-like tool,” <em>Appl. Comput. Harmon. Anal.</em>, vol. 30, no. 2, pp. 243–261, 2011.</li>
+  <li id="ref-4">A. D. Mohapatra, A. Aggarwal, and R. K. Tripathy, “Automated Recognition of Hand Gestures From Multichannel EMG Sensor Data Using Time-Frequency Domain Deep Learning for IoT Applications,” <em>IEEE Sensors Letters</em>, 2024. (related prior EMG time–frequency work) <a href="https://www.researchgate.net/publication/380465829_Automated_Recognition_of_Hand_Gestures_From_Multichannel_EMG_Sensor_Data_Using_Time-Frequency_Domain_Deep_Learning_for_IoT_Applications">ResearchGate</a></li>
+</ol>
