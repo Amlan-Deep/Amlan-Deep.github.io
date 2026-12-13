@@ -1,7 +1,7 @@
 ---
 ---
 
-@use "sass:color";
+// GitHub Pages uses Sass 3.x (libsass) — use lighten()/darken(), not sass:color module.
 
 // Research-oriented dark blue palette
 $bg-deep: #071018;
@@ -61,7 +61,7 @@ a {
   text-underline-offset: 3px;
 
   &:hover {
-    color: color.adjust($accent-bright, $lightness: 8%);
+    color: lighten($accent-bright, 8%);
   }
 }
 
@@ -438,7 +438,7 @@ pre {
 
   &.active {
     background: rgba($success, 0.15);
-    color: color.adjust($success, $lightness: 15%);
+    color: lighten($success, 15%);
     border: 1px solid rgba($success, 0.35);
   }
 
