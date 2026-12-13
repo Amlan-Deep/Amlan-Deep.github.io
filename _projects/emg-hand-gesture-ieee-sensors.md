@@ -3,7 +3,7 @@ title: "EMG hand-gesture recognition (IEEE Sensors Letters)"
 description: Time–frequency deep learning on multichannel EMG for automated IoT gesture recognition (NinaPro DB4 & Mendeley).
 status: completed
 tech: EMG, CWT, Deep learning, XceptionNet, IoT
-paper: https://www.researchgate.net/publication/380465829_Automated_Recognition_of_Hand_Gestures_From_Multichannel_EMG_Sensor_Data_Using_Time_Frequency_Domain_Deep_Learning_for_IoT_Applications
+paper: https://www.researchgate.net/publication/380465829_Automated_Recognition_of_Hand_Gestures_From_Multichannel_EMG_Sensor_Data_Using_Time-Frequency_Domain_Deep_Learning_for_IoT_Applications
 order: 10
 ---
 
