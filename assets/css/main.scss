@@ -438,6 +438,26 @@ pre {
   margin-bottom: 2rem;
 }
 
+// Full-width blog / project listings and detail pages
+.listing-wide,
+.article-wide {
+  width: 100%;
+  max-width: $max-width;
+
+  .page-header,
+  .article-header,
+  .prose,
+  .post-list,
+  .pagination {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+.card-grid-wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
 .page-header h1 {
   font-family: $font-serif;
   font-size: 2rem;

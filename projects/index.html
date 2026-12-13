@@ -3,14 +3,16 @@ layout: default
 title: Projects
 permalink: /projects/
 ---
-<header class="page-header">
-  <h1>Projects</h1>
-  <p class="subtitle">Research implementations, tools, and experiments.</p>
-</header>
+<div class="listing-wide">
+  <header class="page-header">
+    <h1>Projects</h1>
+    <p class="subtitle">Research implementations, tools, and experiments.</p>
+  </header>
 
-<div class="card-grid">
-  {% assign sorted = site.projects | sort: 'order' | reverse %}
-  {% for project in sorted %}
-    {% include project-card.html project=project %}
-  {% endfor %}
+  <div class="card-grid card-grid-wide">
+    {% assign sorted = site.projects | sort: 'order' | reverse %}
+    {% for project in sorted %}
+      {% include project-card.html project=project %}
+    {% endfor %}
+  </div>
 </div>
