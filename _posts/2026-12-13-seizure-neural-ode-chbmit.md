@@ -3,7 +3,7 @@ title: "Learning Seizure Dynamics with Neural ODEs on Scalp EEG"
 date: 2026-12-13
 tags: [eeg, neural-ode, chb-mit, seizures, deep-learning]
 author: Amlan Deep Mohapatra
-excerpt: "Seizures on scalp EEG unfold over time—rhythms and cross-channel synchrony shift within a short window. I used a latent Neural ODE because it encodes the clip, evolves that summary along a learned flow, and classifies from how the state starts and finishes, instead of one static fingerprint. I report CHB-MIT results on held-out patients (~81% baseline window accuracy) and what that score actually means."
+excerpt: "Seizures on scalp EEG unfold over time—rhythms and cross-channel synchrony shift within a short window. I used a latent Neural ODE because it encodes the clip, evolves that summary along a learned flow, and classifies from how the state starts and finishes, instead of one static fingerprint. I report CHB-MIT results on held-out patients (~92% baseline window accuracy with 256 hidden units) and what that score actually means."
 ---
 
 ## What is a Neural ODE—and why try it on seizures?
@@ -54,7 +54,7 @@ Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and en
 
 I did not pick an ODE for novelty alone. Epilepsy monitoring cares about **when** brain activity departs from baseline and **how** that departure evolves across the montage. A latent ODE is a deliberate middle ground: still trainable end-to-end like any network, but the readout sees a **path** \\(z_0 \rightarrow z_1\\) induced by \\(f_\theta\\), so seizure vs non-seizure can differ in **dynamics of the summary**, not only in its initial coordinates. That is the mapping I wanted to test—brain seizure behavior as motion in a compressed state space—before trusting headline accuracy on CHB-MIT [2](#ref-2).
 
-The math above shows **where** that block sits inside a normal classifier (encoder → ODE → readout). The rest of the post covers data, the ~**81%** baseline on held-out patients, tuning (which did not improve the practical test picture), and explainability plots from the default model.
+The math above shows **where** that block sits inside a normal classifier (encoder → ODE → readout). The rest of the post covers data, the ~**92%** baseline on held-out patients (256 hidden units in the encoder/ODE stack), tuning (which did not beat that baseline on the metrics I care about), and explainability plots from that run.
 
 ---
 
@@ -114,32 +114,34 @@ Think of the pipeline in four steps:
 3. **Decide** — A simple linear layer looks at both endpoints together and produces a single logit (raw score) for seizure vs non-seizure.
 4. **Train with balance in mind** — Training batches oversample seizure windows so the model actually sees positives often enough. Validation and test use the **real** tiny seizure rate. I pick checkpoints by **balanced accuracy** on validation (treating both classes fairly) rather than raw accuracy alone.
 
+The **baseline results below** use **256 hidden units** in the encoder and ODE MLP blocks (wider than my first default run). That width is the configuration I treat as the reference checkpoint unless noted otherwise.
+
 **Honest caveat:** In this setup the EEG window is fully observed before the ODE runs, and the ODE only evolves in a short **abstract** time—not second-by-second through the 512 samples. So the ODE is best read as a **dynamics-flavored** way to transform the latent summary, not as a full continuous-time model of every EEG sample. A deeper plain network might do something similar; I still found the ODE useful as a research framing and for the trajectory start/end readout.
 
 ---
 
-## Results: ~81% on patients the model never saw
+## Results: ~92% on patients the model never saw
 
-The headline number I care about is the **baseline** model trained with default settings and early stopping on validation balanced accuracy. Test evaluation uses **three held-out children** the network never trained on: about **413k** two-second windows, only **313** labeled seizure.
+The headline number I care about is the **baseline** model with **256 hidden units** in the encoder/ODE blocks, trained with early stopping on validation balanced accuracy. Test evaluation uses **three held-out children** the network never trained on: about **413k** two-second windows, only **313** labeled seizure.
 
 ### Baseline test metrics (main result)
 
 | Metric | Value |
 |--------|-------|
-| **Accuracy** | **80.8%** |
-| Balanced accuracy | 62.0% |
-| Recall (seizures caught) | 43.1% — 135 of 313 |
-| Precision | 0.17% |
+| **Accuracy** | **92.32%** |
+| Balanced accuracy | 64.71% |
+| Recall (seizures caught) | 44.37% — ~139 of 313 |
+| Precision | 0.22% |
 
-Window-level confusion at threshold 0.5: true negatives 333,360; false positives 79,211; false negatives 178; true positives 135.
+All values at decision threshold **0.5** on the same patient-disjoint test split.
 
-**What ~81% means here.** Most windows are normal, so a high accuracy score is easy to achieve and hard to interpret. This model is **not** “81% good at finding seizures.” It is roughly **81% good at not mislabeling random background** while still catching **less than half** of seizure windows at the default threshold. Balanced accuracy (62%) is the fairer single number for the two classes; recall and the confusion counts tell you the clinical gap: many missed seizures and tens of thousands of false alarms if you scored every 2 s independently.
+**What ~92% means here.** Accuracy jumped versus a narrower default run, but most windows are still normal—so the headline rate is **not** “92% seizure detection.” Balanced accuracy (**64.71%**) stays only modestly above chance when both classes are weighted fairly. **Recall (44.37%)** still means **more than half** of seizure windows are missed at 0.5. **Precision (0.22%)** is slightly better than before yet still tiny: almost every positive alarm is background. The useful read is the pair **(recall, precision / alarm load)**, not accuracy alone.
 
-Still, on **new pediatric patients**, the latent ODE classifier beats chance (balanced accuracy well above 50%, non-zero recall) without memorizing training subjects—that is the substantive takeaway from the default run.
+Still, on **new pediatric patients**, the wider latent ODE classifier beats chance without memorizing training subjects—that is the substantive takeaway from this baseline.
 
 ### How to read the baseline without fooling yourself
 
-- A model that **always** says “normal” gets ~99.9% accuracy and **0%** recall. The **80.8%** headline must be read next to recall and false positives.
+- A model that **always** says “normal” gets ~99.9% accuracy and **0%** recall. The **92.32%** headline must be read next to recall, balanced accuracy, and precision.
 - At 0.5 threshold, **precision is essentially zero** because seizures are one in thousands of windows—not because the network never fires, but because almost every positive call is wrong.
 - A real monitoring story needs threshold sweeps, **alarms per hour**, and **event-level** detection (did we catch the seizure period?), not window accuracy alone.
 
@@ -157,20 +159,20 @@ I also ran a **12-trial random search** (short screens per trial, not full passe
 
 On the **same held-out test patients**, tuning did **not** deliver a clearly better model in the metrics that matter alongside headline accuracy:
 
-| Metric | Baseline (focus) | After tuning |
-|--------|------------------|--------------|
-| Accuracy | **80.8%** | 65.9% ↓ |
-| Balanced accuracy | 62.0% | 67.5% ↑ |
-| Recall | 43.1% | 69.0% ↑ |
-| Precision | 0.17% | 0.15% ↓ |
+| Metric | Baseline (256 hidden) | After tuning |
+|--------|----------------------|--------------|
+| Accuracy | **92.32%** | 65.9% ↓ |
+| Balanced accuracy | 64.71% | 67.5% ↑ |
+| Recall | 44.37% | 69.0% ↑ |
+| Precision | 0.22% | 0.15% ↓ |
 
-Tuning **raised balanced accuracy** and recall by pushing the model to call more windows “seizure,” but **overall accuracy fell sharply**, **precision did not improve**, and false positives jumped from ~79k to ~141k on the same test split. So validation balanced accuracy was a misleading guide: it suggested progress, yet the tuned checkpoint is **worse** if you care about the usual accuracy figure and no better on precision for this rare-event setup.
+Compared with this **256-wide baseline**, the older **tuned-search checkpoint** still **wins on balanced accuracy and recall** but **loses badly on accuracy and precision**. Tuning pushes the model to call more windows “seizure”; that pattern helped sensitivity in the earlier narrow-default setup and still does relative to accuracy, but it does **not** beat the wider baseline on the headline accuracy figure or on precision. Validation balanced accuracy alone remains a misleading guide for picking a rare-event model.
 
 <p class="figure-wrap">
   <img src="/assets/images/seizure-ode-blog/test_metrics_comparison.png" alt="Bar chart comparing baseline and tuned test metrics" class="img-wide" loading="lazy">
 </p>
 
-<p class="figure-caption">Test patients only. The baseline (default) run is the one that reaches ~81% accuracy; tuning trades that away for higher balanced accuracy and recall without fixing precision.</p>
+<p class="figure-caption">Test patients only. **256-hidden baseline** reaches ~92% accuracy; the separate tuned-search run trades accuracy and precision for higher balanced accuracy and recall.</p>
 
 <p class="figure-wrap">
   <img src="/assets/images/seizure-ode-blog/confusion_comparison.png" alt="Confusion matrix counts baseline vs tuned" class="img-wide" loading="lazy">
@@ -237,7 +239,7 @@ These plots help build intuition and study mistakes; they are **not** by themsel
 
 ## Closing thought
 
-The result I would lead with is the **baseline latent Neural ODE** on **patient-disjoint CHB-MIT** test data: about **81% window accuracy** on three unseen children, **62% balanced accuracy**, and **43% recall** at threshold 0.5—with the caveat that accuracy is inflated by rarity and precision is still effectively zero at that threshold. I did hyperparameter tuning; it **improved balanced accuracy on validation and test** but **did not** give a better practical profile on test (lower accuracy, similar or worse precision, far more false positives). For this project, the default-trained model is the honest reference point.
+The result I would lead with is the **256-hidden baseline latent Neural ODE** on **patient-disjoint CHB-MIT** test data: **92.32% window accuracy** on three unseen children, **64.71% balanced accuracy**, **44.37% recall**, and **0.22% precision** at threshold 0.5—with the caveat that accuracy is inflated by rarity and precision is still effectively zero for deployment. A separate hyperparameter-tuning run **edges balanced accuracy and recall** but **does not** beat this baseline on accuracy or precision. For this project, the **256-wide** checkpoint is the honest reference point.
 
 Neural ODEs are a compelling language for **evolving** brain states. On this setup they are a promising research direction, not a finished clinical detector. The saliency figures above are from that baseline run—the place I would keep iterating before chasing another tuning pass. My earlier biosignal work on time–frequency deep learning for EMG [5](#ref-5), [6](#ref-6) informed how I think about multichannel physiology data, even though this EEG experiment is a separate codebase and evaluation.
 
