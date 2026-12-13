@@ -1,14 +1,14 @@
 # User site — https://amlan-deep.github.io/
 # Host from repo: Amlan-Deep/Amlan-Deep.github.io (rename or move this project there)
-title: Amlan Deep
-description: Research notes, technical writing, and project portfolio.
+title: Amlan Deep Mohapatra
+description: AI engineering, SRE, agentic systems, and research notes.
 url: "https://amlan-deep.github.io"
 baseurl: ""
 lang: en
 
 author:
-  name: Amlan Deep
-  email: "" # optional — shown on About if set
+  name: Amlan Deep Mohapatra
+  email: amlandeep09012003@gmail.com
   github: Amlan-Deep
   linkedin: "https://www.linkedin.com/in/amlan-deep-mohapatra-235181237/"
   # scholar: ""     # Google Scholar profile URL

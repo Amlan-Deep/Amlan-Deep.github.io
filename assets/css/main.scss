@@ -244,8 +244,20 @@ pre {
   margin: 0 0 1rem;
 }
 
+.hero-summary {
+  font-size: 1.02rem;
+  color: $text;
+  margin: 0 0 1rem;
+  line-height: 1.65;
+
+  em {
+    font-style: italic;
+    color: $text-muted;
+  }
+}
+
 .hero-lead {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   color: $text-muted;
   margin: 0;
 }
