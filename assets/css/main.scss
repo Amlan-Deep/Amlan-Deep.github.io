@@ -250,9 +250,22 @@ pre {
   margin: 0 0 1rem;
   line-height: 1.65;
 
+  strong {
+    font-weight: 600;
+    color: $accent-bright;
+  }
+
   em {
     font-style: italic;
     color: $text-muted;
+  }
+}
+
+.home-prose {
+  max-width: $content-width;
+
+  p:last-child {
+    margin-bottom: 0;
   }
 }
 
