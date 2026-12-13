@@ -3,7 +3,7 @@ title: "Learning Seizure Dynamics with Neural ODEs on Scalp EEG"
 date: 2026-12-13
 tags: [eeg, neural-ode, chb-mit, seizures, deep-learning]
 author: Amlan Deep Mohapatra
-excerpt: "Neural ODEs on CHB-MIT scalp EEG: the ~81% baseline story, what that number does and does not mean, and why hyperparameter tuning did not buy a better model on test."
+excerpt: "Scalp EEG during an epileptic seizure is not a fixed pattern—it is brain dynamics unfolding in time: rhythms shift, amplitude grows, and activity becomes more synchronized across channels. Standard window classifiers often compress each snippet to a single vector and decide from that snapshot, which can underuse the temporal story inside the clip. I chose a latent Neural ODE because it treats the encoded EEG summary as a state that evolves under a learned differential equation: the network learns a velocity field in latent space, integrates from an initial summary z₀ to an endpoint z₁, and classifies from both—asking whether seizure and non-seizure windows follow different trajectories, not only different static fingerprints. That matches the intuition that seizures are flows in brain state rather than isolated shapes on a trace. I evaluated this encoder–ODE–readout design on CHB-MIT with strict patient-held-out testing. The baseline run reaches about 81% window accuracy on unseen children, with balanced accuracy at 62% and recall still limited at the default threshold; hyperparameter tuning raised validation balanced accuracy but did not improve the practical test metrics I care about alongside that headline. This post explains the ODE-in-a-NN setup, the seizure motivation, the numbers, and where the idea still falls short."
 ---
 
 ## What is a Neural ODE—and why try it on seizures?
@@ -42,9 +42,19 @@ z_0 = \phi_{\mathrm{enc}}(x), \quad z_1 = z(1)\ \text{from}\ \frac{dz}{dt}=f_\th
 
 Here \\(x\\) is the EEG window, \\([z_0;\, z_1]\\) concatenates the start and end of the trajectory, and \\(p\\) is the seizure probability. The ODE is **one block in the middle** of an otherwise ordinary network: encoder → flow → readout. Gradients back-propagate through the integrator during training (adjoint methods make that practical).
 
-**Seizures are temporal events.** On scalp EEG they are not a single spike at one sample; rhythm and synchrony build, spread across channels, and change within seconds. A model that only uses \\(z_0\\) might treat the window as a static fingerprint. Using both \\(z_0\\) and \\(z_1\\) asks whether **how the summary moves** under \\(f_\theta\\) differs for seizure vs non-seizure clips—not just where the summary sits at the start.
+### Why I chose Neural ODEs to map seizures on EEG
 
-This post tests that idea on the public **CHB-MIT** pediatric scalp EEG dataset: patient-held-out evaluation, millions of training windows, and the encoder–ODE–readout setup above. The main results are from the **default (baseline) training run**—about **81% test accuracy** on held-out children—plus a short note on hyperparameter tuning that looked better on validation but did not improve the test picture. Later sections stay mostly verbal; this section pins down **where the ODE sits in the NN** and why that might match evolving brain dynamics.
+**Seizures are temporal events.** On scalp EEG they are not one spike at a single sample; rhythms change, energy builds, and channels often become more coupled over hundreds of milliseconds to seconds—closer to a **trajectory** than a postcard image.
+
+| Typical window classifier | Latent Neural ODE in this post |
+|---------------------------|--------------------------------|
+| Encode window → one vector → score | Encode → **flow** in latent space → score from **start and end** of the flow |
+| “What does this snippet look like?” | “Where does the summary **start**, and where does the learned dynamics **take** it?” |
+| Depth = count of discrete layers | Depth = integration of \\(dz/dt = f_\theta(z)\\) over an internal time span |
+
+I did not pick an ODE for novelty alone. Epilepsy monitoring cares about **when** brain activity departs from baseline and **how** that departure evolves across the montage. A latent ODE is a deliberate middle ground: still trainable end-to-end like any network, but the readout sees a **path** \\(z_0 \rightarrow z_1\\) induced by \\(f_\theta\\), so seizure vs non-seizure can differ in **dynamics of the summary**, not only in its initial coordinates. That is the mapping I wanted to test—brain seizure behavior as motion in a compressed state space—before trusting headline accuracy on CHB-MIT.
+
+The math above shows **where** that block sits inside a normal classifier (encoder → ODE → readout). The rest of the post covers data, the ~**81%** baseline on held-out patients, tuning (which did not improve the practical test picture), and explainability plots from the default model.
 
 ---
 
