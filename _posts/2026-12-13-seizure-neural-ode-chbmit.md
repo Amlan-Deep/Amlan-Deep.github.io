@@ -20,14 +20,14 @@ I built an end-to-end research pipeline on the public **CHB-MIT** pediatric scal
 **Why it is hard:**
 
 1. **Extreme imbalance** — Seizure windows are far below 1% of all windows. Majority-class accuracy can look excellent while catching no seizures.  
-2. **Patient shift** — We hold out entire children, not random clips from the same child. Generalization is across **subjects**.  
+2. **Patient shift** — I hold out entire children, not random clips from the same child. Generalization is across **subjects**.  
 3. **Evaluation semantics** — Independent 2 s decisions inflate false-alarm counts; monitoring cares about **events** and alarm rates, not raw accuracy alone.
 
 If seizures correspond to characteristic latent trajectories, an ODE on a compressed state might encode “how brain mode evolves” inside the snippet better than a single static embedding—that was the scientific hook.
 
-## Data: CHB-MIT and our split
+## Data: CHB-MIT and my split
 
-We use **CHB-MIT Scalp EEG** (PhysioNet): long recordings from 24 pediatric cases, seizure times from summary files.
+I use **CHB-MIT Scalp EEG** (PhysioNet): long recordings from 24 pediatric cases, seizure times from summary files.
 
 | Item | Choice |
 |------|--------|
@@ -74,7 +74,7 @@ EEG x (23 × 512) → flatten + encoder → z₀ ∈ R^d
 \]
 </div>
 
-\\(f_\theta\\) is a small MLP. We integrate with **RK4** (`torchdiffeq`) from \\(t=0\\) to \\(t=1\\) and take \\(z_1 = z(1)\\). Note: this \\(t\\) is **normalized** over a single latent evolution block—not literal seconds of EEG sample index.
+\\(f_\theta\\) is a small MLP. I integrate with **RK4** (`torchdiffeq`) from \\(t=0\\) to \\(t=1\\) and take \\(z_1 = z(1)\\). Note: this \\(t\\) is **normalized** over a single latent evolution block—not literal seconds of EEG sample index.
 
 ### Classifier head
 
@@ -86,7 +86,7 @@ EEG x (23 × 512) → flatten + encoder → z₀ ∈ R^d
 
 Training uses **weighted random sampling** (~50/50 seizure/non-seizure batches) and `BCEWithLogitsLoss` with positive weight \\(n_{\mathrm{neg}}/n_{\mathrm{pos}}\\). Validation and test keep **natural prevalence**. Checkpoints are chosen by validation **balanced accuracy** with early stopping.
 
-**A question readers should ask:** why integrate? \\(z_1\\) is an endpoint of a **flow**, not an arbitrary \\(g(z_0)\\) unless the flow collapses. In this project, with one interval \\([0,1]\\) after encoding the full window, the ODE block is close to one nonlinear hop \\(z_0 \mapsto z_1\\). A deeper MLP on \\(z_0\\) could approximate something similar. We report results as a **dynamics-flavored latent classifier**, not as proof that continuous-time modeling is strictly necessary at this scale.
+**A question readers should ask:** why integrate? \\(z_1\\) is an endpoint of a **flow**, not an arbitrary \\(g(z_0)\\) unless the flow collapses. In this project, with one interval \\([0,1]\\) after encoding the full window, the ODE block is close to one nonlinear hop \\(z_0 \mapsto z_1\\). A deeper MLP on \\(z_0\\) could approximate something similar. I report results as a **dynamics-flavored latent classifier**, not as proof that continuous-time modeling is strictly necessary at this scale.
 
 ## Pipeline engineering
 
@@ -166,7 +166,7 @@ The ODE classifier **learns signal** (balanced accuracy above chance, recall abo
 
 ## Explainability
 
-We visualize:
+I visualize:
 
 - Channel×time **heatmaps** (z-scored bipolar montage).  
 - **Saliency** \\(\lvert \partial \ell / \partial x \rvert\\) over channels and time—what pushed the logit (not classic Grad-CAM on conv maps).  
@@ -205,7 +205,7 @@ These are hypothesis and debugging tools, not clinical localization without exte
 3. **Flat spatial treatment** — EEG is a long vector; explicit spatial/temporal CNN or graph structure is unused in the trunk.  
 4. **Quick tuning** — Short-epoch search shifts FP/FN tradeoff without fixing precision at scale.
 
-## Directions we would pursue next
+## Directions I would pursue next
 
 - **Evaluation:** operational targets (recall at X false alarms per hour), PR-AUC, patient-level event detection, threshold curves on validation only.  
 - **Decoding over time:** temporal smoothing before alarming; scores per minute.  
@@ -215,7 +215,7 @@ These are hypothesis and debugging tools, not clinical localization without exte
 
 ## Conclusion
 
-We combined **patient-disjoint CHB-MIT** evaluation, **memmap-scale** training, and a **latent Neural ODE** seizure classifier with interpretability overlays. Mathematically: encode → flow in \\(\mathbb{R}^d\\) → linear readout on \\((z_0, z_1)\\). Engineering-wise: the pipeline is the reusable artifact.
+I combined **patient-disjoint CHB-MIT** evaluation, **memmap-scale** training, and a **latent Neural ODE** seizure classifier with interpretability overlays. Mathematically: encode → flow in \\(\mathbb{R}^d\\) → linear readout on \\((z_0, z_1)\\). Engineering-wise: the pipeline is the reusable artifact.
 
 Baseline reaches ~**81%** test accuracy but misses most seizures at 0.5 threshold; tuned improves **balanced accuracy** and **recall** under a false-alarm-heavy regime. That is the expected face of rare-event EEG screening—not a contradiction.
 
