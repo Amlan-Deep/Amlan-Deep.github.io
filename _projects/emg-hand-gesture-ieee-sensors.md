@@ -17,7 +17,22 @@ This project, published in *IEEE Sensors Letters* (2024) with Amol Aggarwal and 
 
 Think of EMG as a microphone for muscle electricity. When you flex a finger or grip something, motor units fire and the electrodes pick up changes in voltage. Multichannel setups place several sensors on the forearm so different muscle groups contribute different channels at once.
 
-Raw EMG looks like a fast, noisy wiggle on a plot. The *pattern* of that wiggle—not a single number—carries information about which gesture you are doing. That is why we do not only look at the time axis; we also look at **which frequencies** are active and **when**, using a time–frequency picture (like a heatmap) built with the **continuous wavelet transform (CWT)**.
+Raw EMG looks like a fast, noisy wiggle on a plot. The *pattern* of that wiggle—not a single number—carries information about which gesture you are doing. To capture both **when** something happens and **at what frequency**, we map each short segment into a time–frequency image using the **continuous wavelet transform (CWT)**.
+
+## What is the CWT? (simple idea + equation)
+
+A **Fourier transform** tells you which frequencies exist in a whole signal, but not *when* they occur. A **wavelet transform** is different: you compare the EMG to a small, wavy template (the **mother wavelet** \\( \psi(t) \\)) that you **stretch or squeeze** (scale \\(a\\)) and **slide along the time axis** (shift \\(b\\)). Each comparison gives one pixel’s worth of information: “how much does this gesture look like this wave pattern at this time and this scale?”
+
+- **\\(b\\)** (translation) → *where* in time you are looking.  
+- **\\(a\\)** (scale) → *how wide* the wavelet is; larger \\(a\\) emphasizes slower changes (lower effective frequency), smaller \\(a\\) catches quick bursts.
+
+For a real EMG frame \\(x(t)\\), the CWT is:
+
+\[
+W(a,b)=\frac{1}{\sqrt{|a|}}\int_{-\infty}^{\infty} x(t)\,\psi^{*}\!\left(\frac{t-b}{a}\right)\,dt
+\]
+
+Here \\(W(a,b)\\) is the wavelet coefficient, and \\(\psi^{*}\\) is the complex conjugate of the mother wavelet (used when the wavelet is complex). In practice we take the **magnitude** (or power) of \\(W(a,b)\\) over many scales and shifts and stack those values into a 2D **scalogram**—the heatmap images below—which a CNN can treat like a picture.
 
 <p class="figure-wrap">
   <img src="/assets/images/emg-gesture-paper/fig2-memg-tfr.png" alt="Example mean EMG waveforms and time-frequency plots for two hand gestures" class="img-compact" loading="lazy">
