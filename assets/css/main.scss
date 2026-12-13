@@ -261,11 +261,43 @@ pre {
   }
 }
 
-.home-prose {
-  max-width: $content-width;
+.hero-ai {
+  margin: 1.25rem 0 1.25rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid $border-subtle;
 
-  p:last-child {
-    margin-bottom: 0;
+  p {
+    font-size: 1.02rem;
+    color: $text;
+    line-height: 1.65;
+    margin: 0 0 0.75rem;
+
+    strong {
+      font-weight: 600;
+      color: $accent-bright;
+    }
+
+    em {
+      font-style: italic;
+      color: $text-muted;
+    }
+  }
+}
+
+.hero-ai-title {
+  font-family: $font-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 0.65rem;
+  color: $text;
+}
+
+.hero-ai-link {
+  font-size: 0.85rem;
+  text-decoration: none;
+
+  &:hover {
+    color: $accent-bright;
   }
 }
 
