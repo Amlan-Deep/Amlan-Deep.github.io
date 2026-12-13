@@ -481,6 +481,17 @@ pre {
     background: $bg-elevated;
   }
 
+  img.img-compact {
+    max-width: 32rem;
+    width: 100%;
+    margin: 1rem auto;
+  }
+
+  .figure-wrap {
+    margin: 1.25rem 0;
+    text-align: center;
+  }
+
   em {
     display: block;
     text-align: center;
